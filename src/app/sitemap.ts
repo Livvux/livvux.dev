@@ -12,6 +12,7 @@ const staticPaths = [
   "/tools",
   "/tools/internal-links",
   "/tools/crawler",
+  "/tools/x-video-downloader",
   "/imprint",
   "/imprint/en",
   "/privacy",
