@@ -20,7 +20,7 @@ const faq = [
 
 export default function XVideoDownloaderPage() {
   return <main className="space-y-8">
-    <StructuredData data={[{
+    <StructuredData data={{
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "@id": absoluteUrl("/tools/x-video-downloader#application"),
@@ -32,11 +32,12 @@ export default function XVideoDownloaderPage() {
       browserRequirements: "Requires JavaScript",
       offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
       author: { "@type": "Person", name: DATA.name, url: absoluteUrl("/") },
-    }, {
+    }} />
+    <StructuredData data={{
       "@context": "https://schema.org",
       "@type": "FAQPage",
       mainEntity: faq.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
-    }]} />
+    }} />
     <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Tools", href: "/tools" }, { name: "X video downloader", href: "/tools/x-video-downloader" }]} />
     <header className="space-y-3">
       <h1 className="text-3xl font-semibold tracking-tight">X video downloader</h1>
