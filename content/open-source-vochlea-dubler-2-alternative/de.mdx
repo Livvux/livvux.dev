@@ -2,7 +2,7 @@
 title: "Dubli: Open-Source-Alternative zu Vochlea Dubler 2"
 publishedAt: "2026-12-06"
 author: "Livvux"
-summary: "Dubli ist mein Open-Source-Voice-to-MIDI-Projekt mit lokaler Echtzeit-Tonhöhenerkennung, VST3, AU und einer Standalone-App."
+summary: "Dubli wandelt Stimme lokal in MIDI um. Die Alpha für Apple Silicon enthält VST3, AU und Standalone; an der Windows-Version arbeite ich."
 ---
 
 **Eine Melodie singen. In Echtzeit MIDI-Noten erhalten. Die Verarbeitung bleibt auf dem eigenen Rechner.**
@@ -11,9 +11,9 @@ Ich entwickle [Dubli](https://github.com/Livvux/dubli), eine **Open-Source-Alter
 
 Die Idee ist einfach: Wenn ich eine Melodie im Kopf habe, möchte ich sie ins Mikrofon summen und direkt bearbeitbare Noten in meiner DAW erhalten. Ich möchte diesen Moment nicht damit unterbrechen, die richtigen Tasten zu suchen oder jede Note einzeln in die Piano Roll zu zeichnen.
 
-Dubli befindet sich noch in der Entwicklung. Die Engine, das Plugin, die Standalone-App und die Benutzeroberfläche sind implementiert. Einen öffentlichen Installer oder fertigen Release gibt es allerdings noch nicht. Dieser Artikel stellt das Projekt vor, nicht ein bereits fertiges Produkt.
+Die erste öffentliche Alpha gibt es für **macOS auf Apple Silicon**. Das ZIP enthält ein **VST3-Plugin, ein Audio-Unit-Plugin (AU) und eine Standalone-App**. An der **Windows-Version** für VST3 und Standalone arbeite ich gerade. Einen Windows-Download gibt es noch nicht. Dubli ist eine frühe Testversion, kein fertiges Produkt.
 
-**[Dubli auf GitHub ansehen](https://github.com/Livvux/dubli)**
+**[macOS-Alpha auf GitHub herunterladen](https://github.com/Livvux/dubli/releases/tag/v0.1.0-alpha.1)** · [Quellcode ansehen](https://github.com/Livvux/dubli)
 
 ## Was ist Dubli?
 
@@ -28,7 +28,7 @@ Der aktuelle Entwicklungsstand umfasst:
 - Tonart- und Skalenbegrenzung, Transposition, Oktavverschiebung und Akkorderzeugung aus einer erkannten Note.
 - Eingangsverstärkung, Hochpassfilter, Noise Gate und Pegelanzeige.
 - Visuelles Pitch Wheel, Klaviatur, Presets und Latenzanzeige.
-- VST3- und Audio-Unit-Effektplugins (AU) mit MIDI-Ausgang unter macOS sowie eine Standalone-App. Windows ist für VST3 und Standalone vorgesehen, aber noch nicht getestet.
+- VST3- und Audio-Unit-Effektplugins (AU) sowie eine Standalone-App in der Apple-Silicon-Alpha. Für Windows sind VST3 und Standalone in Arbeit; AU ist ein macOS-Format.
 - MIDI-Routing in der Standalone-App, einen integrierten Synth zur Kontrolle und MIDI-Dateiaufzeichnung.
 
 Wichtig: **Aus einem gesungenen Ton einen Akkord zu erzeugen ist nicht dasselbe wie polyphone Audio-Transkription.** Dubli v1 erkennt jeweils eine Grundfrequenz.
@@ -55,9 +55,9 @@ So unterscheiden sich die beiden Projekte mit Stand vom 6. Dezember 2026.
 | Tonhöhe und Dynamik | Pitch Bend und pegelbasierte Velocity | Pitch Bend und Velocity |
 | Trainierbare Beatbox-Erkennung | Nicht in v1 | Verfügbar |
 | MIDI-CC-Steuerung durch die Stimme | Nicht in v1 | Verfügbar |
-| macOS | Gebaut und lokal validiert; DAW-Praxistest fehlt | Veröffentlicht |
-| Windows | Vorgesehen, noch nicht gebaut oder ausgeführt | Veröffentlicht |
-| Verfügbarkeit | Öffentlicher Quellcode; noch kein Release oder Installer | Kostenpflichtiger Download |
+| macOS | Öffentliche Alpha für Apple Silicon; DAW-Praxistest offen | Veröffentlicht |
+| Windows | VST3 und Standalone in Arbeit; kein öffentlicher Windows-Build | Veröffentlicht |
+| Verfügbarkeit | Öffentlicher Quellcode und kostenloses macOS-Alpha-ZIP; kein Installer | Kostenpflichtiger Download |
 
 Quellen: [Dubli-README](https://github.com/Livvux/dubli), [Design-Spezifikation](https://github.com/Livvux/dubli/blob/main/docs/superpowers/specs/2026-12-03-dubli-design.md), [Vochlea-Produktseite](https://vochlea.com/products/dubler2) und [MIDI-Capture-Dokumentation](https://vochlea.com/learn/midi-capture).
 
@@ -135,7 +135,7 @@ Habe ich eine vorhandene Aufnahme, möchte ich sie transkribieren. Habe ich jetz
 
 ## Dubli herunterladen und selbst bauen
 
-Einen fertigen Installer gibt es noch nicht. Der [Quellcode](https://github.com/Livvux/dubli) ist bereits öffentlich und steht unter [AGPL-3.0](https://github.com/Livvux/dubli/blob/main/LICENSE).
+[Dubli v0.1.0-alpha.1](https://github.com/Livvux/dubli/releases/tag/v0.1.0-alpha.1) gibt es kostenlos als ZIP für Macs mit Apple Silicon. Enthalten sind VST3, AU und Standalone, kein geführter Installer. Die Alpha ist nicht notarisiert. Für Intel-Macs und Windows enthält dieses Release keinen Build. Der [Quellcode](https://github.com/Livvux/dubli) bleibt unter [AGPL-3.0](https://github.com/Livvux/dubli/blob/main/LICENSE) öffentlich.
 
 Entwickler können die Engine mit CMake und einem C++20-Compiler separat bauen und testen:
 
@@ -155,7 +155,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ~~~
 
-Die aktuellen Anforderungen stehen im [README](https://github.com/Livvux/dubli#building). Zukünftige Installationsdateien werden über [GitHub Releases](https://github.com/Livvux/dubli/releases) verfügbar sein. Die Befehle orientieren sich an der Projektdokumentation; ein erfolgreicher Build auf jedem Rechner ist damit nicht bestätigt.
+Die aktuellen Anforderungen stehen im [README](https://github.com/Livvux/dubli#building). Aktuelle und künftige Builds findest Du unter [GitHub Releases](https://github.com/Livvux/dubli/releases). Die Befehle orientieren sich an der Projektdokumentation; ein erfolgreicher Build auf jedem Rechner ist damit nicht bestätigt.
 
 ## Wie geht es weiter?
 
@@ -163,7 +163,7 @@ Die Kernkomponenten stehen. Jetzt müssen sie sich im tatsächlichen Musikproduk
 
 - Reale Gesangsaufnahmen sammeln und Tonhöhen- sowie Onset-Erkennung darauf abstimmen.
 - Das Plugin in FL Studio und weiteren DAWs praktisch testen.
-- Windows-Version bauen und ausführen, CI einrichten und Installer erstellen.
+- Windows-Builds in CI zum Laufen bringen und VST3 und Standalone auf echten Windows-Systemen prüfen, bevor es einen Download gibt.
 - Einrichtung, MIDI-Routing und bekannte Kompatibilitätseinschränkungen dokumentieren.
 - Personalisierbare lokale Pitch-Modelle und Beatbox-Erkennung getrennt von v1 erforschen.
 
@@ -173,7 +173,7 @@ Feste Release-Termine oder Zusagen zur Fertigstellung einzelner Funktionen gibt 
 
 ### Ist Dubli eine kostenlose Alternative zu Dubler 2?
 
-Der Quellcode von Dubli ist unter AGPL-3.0 frei verfügbar. Für die aktuelle Engine fallen keine Cloud-Inferenzgebühren an. Einen fertigen kostenlosen Binärdownload gibt es allerdings noch nicht.
+Ja. Die [macOS-Alpha für Apple Silicon](https://github.com/Livvux/dubli/releases/tag/v0.1.0-alpha.1) ist kostenlos, und der Quellcode ist unter AGPL-3.0 frei verfügbar. Dubli ist eine frühe Alternative und noch kein vollwertiger Ersatz für Dubler 2.
 
 ### Braucht Dubli Internet zur Tonhöhenerkennung?
 
@@ -185,7 +185,7 @@ Nicht in v1. Trainierbare Percussion-Erkennung ist eine geplante Forschungsricht
 
 ### Unterstützt Dubli VST3, AU und FL Studio?
 
-Unter macOS existieren VST3- und AU-Builds, die beide lokal validiert wurden. Windows-VST3 ist vorgesehen, aber ungetestet. Das MIDI-Routing in einer echten FL-Studio-Session wurde noch nicht verifiziert.
+Die macOS-Alpha enthält VST3 und AU. Die Plugin-Validatoren waren erfolgreich, das MIDI-Routing in einer echten FL-Studio-Session wurde aber noch nicht verifiziert. Windows-VST3 ist in Arbeit und noch nicht als Download verfügbar.
 
 ## Die Musik bleibt Deine
 
