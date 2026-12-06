@@ -1,0 +1,198 @@
+---
+title: "Dubli: Open Source Vochlea Dubler 2 Alternative"
+publishedAt: "2026-12-06"
+author: "Livvux"
+summary: "Meet Dubli, my open-source voice-to-MIDI project with local, real-time pitch detection, VST3 and AU plugins, and a standalone app."
+---
+
+**Sing a melody. Get MIDI notes in real time. Keep the processing on your own computer.**
+
+I'm building [Dubli](https://github.com/Livvux/dubli), an **open source Vochlea Dubler 2 alternative** for music producers who want to turn their voice into a MIDI controller. It is written in C++20, uses JUCE, and is licensed under AGPL-3.0.
+
+The idea is simple: when I have a melody in my head, I want to hum it into my microphone and get editable notes in my DAW. I don't want to interrupt that moment by searching for the right keys on a keyboard or drawing every note into the piano roll.
+
+Dubli is still in development. The core engine, plugin, standalone app and interface are implemented, but there is no public binary release yet. This is a look at the project, not a finished-product announcement.
+
+**[Explore Dubli on GitHub](https://github.com/Livvux/dubli)**
+
+## What is Dubli?
+
+Dubli converts a single pitched audio signal into MIDI events as you perform. A microphone, guitar, bass or another monophonic instrument can be the source. Instead of recording audio and analysing the entire file afterwards, the engine listens continuously and emits notes while you play.
+
+Those MIDI notes can drive a synthesizer, sampler or other virtual instrument. Your voice supplies the melody and expression; the instrument in your DAW supplies the sound. You can edit the resulting MIDI just as you would edit a keyboard performance.
+
+The current implementation includes:
+
+- Real-time monophonic pitch detection, note-on and note-off events.
+- Velocity based on input level, pitch bend and configurable legato behaviour.
+- Scale and key locking, transposition, octave adjustment and chord generation from a single detected note.
+- Input gain, high-pass filtering, a noise gate and level monitoring.
+- A visual pitch wheel, piano keyboard, presets and a latency display.
+- VST3 and Audio Unit (AU) effect plugins with MIDI output on macOS, plus a standalone app. Windows is a target for VST3 and standalone, not yet a tested platform.
+- Standalone MIDI routing, an audition synth and recording to a standard MIDI file.
+
+One important distinction: **generating a chord from one sung note is not polyphonic audio transcription.** Dubli v1 tracks one fundamental pitch at a time.
+
+## Why I'm building an alternative to Vochlea Dubler 2
+
+[Vochlea Dubler 2](https://vochlea.com/products/dubler2) is a commercial voice-to-MIDI product that already demonstrates how expressive this workflow can be. It supports live melody input, trainable percussion recognition, harmony controls and mappings from vocal expression to MIDI parameters.
+
+I like the underlying concept. I want to explore it in an open-source project whose detection engine can be read, tested, modified and improved by other developers.
+
+Dubli is not about claiming that proprietary software is necessarily worse. In fact, Vochlea already supports offline use after initial activation, as its [system requirements](https://vochlea.com/specs) explain. What I want to offer is inspectable source code, local DSP and a different integration model: a real-time conversion engine that can run inside a plugin as well as a standalone application.
+
+## Dubli vs. Vochlea Dubler 2
+
+Here is where the two projects stand on December 6, 2026.
+
+| Feature | Dubli (development) | Vochlea Dubler 2 |
+| --- | --- | --- |
+| Licence | AGPL-3.0 open source | Proprietary commercial software |
+| Live voice-to-MIDI | Implemented; human voice validation pending | Available |
+| Local processing | Yes, local DSP | Offline operation after activation |
+| DAW integration | VST3 / AU effect with MIDI output; standalone MIDI routing | Standalone MIDI controller with companion MIDI Capture plugin |
+| Harmony | Scale lock and chords generated from one pitch | Scale and chord controls |
+| Pitch and dynamics | Pitch bend, level-based velocity | Pitch bend and velocity |
+| Trainable beatbox recognition | Not in v1 | Available |
+| Vocal-expression CC mapping | Not in v1 | Available |
+| macOS | Built and locally validated; DAW use still untested | Released |
+| Windows | Targeted, not built or run yet | Released |
+| Availability | Public source code; no installer or release yet | Paid, downloadable software |
+
+Sources: the [Dubli README](https://github.com/Livvux/dubli), its [design specification](https://github.com/Livvux/dubli/blob/main/docs/superpowers/specs/2026-12-03-dubli-design.md), [Vochlea's product page](https://vochlea.com/products/dubler2) and [MIDI Capture documentation](https://vochlea.com/learn/midi-capture).
+
+Dubler 2 is the more mature choice if you need a working commercial product today, particularly for beatboxing. Dubli is an early open-source alternative for developers and musicians who want to help build one. I have not run a controlled head-to-head accuracy or latency benchmark.
+
+## How Dubli works: local DSP instead of a cloud model
+
+The engine is a framework-independent C++20 library. JUCE 9.0.6 provides the native audio and plugin infrastructure; the embedded interface uses React, TypeScript and Vite.
+
+The detection pipeline is deliberately separated from the UI and the application shell:
+
+~~~text
+Microphone / audio track
+        |
+        v
+Input conditioning (gain, filter, gate)
+        |
+        v
+Adaptive YIN pitch estimator
+        |
+        v
+Onset detection and note tracking
+        |
+        v
+Scale / chord mapping
+        |
+        v
+MIDI events -> DAW, MIDI port or recorder
+~~~
+
+YIN is a signal-processing method for estimating a sound's fundamental frequency. Dubli uses an adaptive multi-window implementation with FFT-accelerated correlation and checks between windows to reduce octave errors. The tracker then decides when a stable pitch should become a MIDI note, when to bend it and when to release it.
+
+Short analysis windows respond quickly but can mistake harmonics for the fundamental. Longer windows capture more cycles of lower notes but take more time. That is why the engine switches between analysis windows rather than treating a low bass note and a high vocal note identically.
+
+The audio callback is designed to avoid allocations, locks and UI or device calls. The interface reads telemetry separately; the standalone app queues MIDI output rather than performing device I/O inside the processing callback.
+
+There is no neural model in v1. The estimator interface is designed so that an alternative pitch algorithm or a future local model can be added without rewriting the rest of the engine.
+
+### How low is the latency?
+
+The [implementation plan](https://github.com/Livvux/dubli/blob/main/docs/superpowers/plans/2026-12-03-dubli-v1-plan.md) records these engine-only note-on measurements from generated signals during M1:
+
+| Input frequency | Measured engine latency |
+| --- | ---: |
+| 600 Hz | 6.7 ms |
+| 300 Hz | 9.3 ms |
+| 150 Hz | 14.7 ms |
+| 80 Hz | 20.0 ms |
+
+The same milestone reported 2.99% of one CPU core in a 20-second benchmark at 48 kHz with 64-sample blocks. The current README reports 135 engine tests and 1,171 assertions, with no allocations in the audio callback.
+
+These are project-reported synthetic measurements, not independently reproduced results or microphone-to-speaker latency figures. Your interface, buffer, host, synth and monitoring path add their own delay. Real singing, breath noise and unstable onsets still need testing.
+
+## How I want to use Dubli in FL Studio
+
+My intended workflow is to connect a microphone through an audio interface such as the Focusrite Scarlett 2i2, select the input, set the gain, and send the generated MIDI to a synth.
+
+1. Choose the microphone input and an appropriate audio buffer.
+2. Open Dubli as an effect on an audio track or run the standalone application.
+3. Route its MIDI output to a synth or sampler in the DAW.
+4. Set the key, scale and detection sensitivity, then sing or hum a melody.
+5. Record the MIDI and edit the notes, timing and instrument sound.
+
+The standalone app can also record MIDI to a file. On macOS, the project has verified creation of a virtual MIDI port. Windows users will need a compatible MIDI destination or a virtual MIDI driver for standalone routing.
+
+This is the intended workflow, not a verified FL Studio tutorial. The plugin has passed automated macOS validators, but it has not yet been played inside a DAW by a person. MIDI output routing varies between hosts.
+
+## Dubli vs. Audio2MIDI
+
+I previously worked on [Audio2MIDI](/blog/audio2midi-local-plugin), another open-source project that turns audio into MIDI locally.
+
+They solve different problems. Audio2MIDI transcribes existing recordings, including attempts at multiple instrument parts, into editable MIDI. Dubli is designed to act as a live controller, producing notes from one pitch source while you perform.
+
+If I have an existing recording, I want transcription. If I have a melody in my head right now, I want real-time MIDI.
+
+## Can you download Dubli?
+
+Not as a finished installer yet. The [source code](https://github.com/Livvux/dubli) is already public under [AGPL-3.0](https://github.com/Livvux/dubli/blob/main/LICENSE).
+
+Developers can build and test the engine separately with CMake and a C++20 compiler:
+
+~~~bash
+git clone https://github.com/Livvux/dubli.git
+cd dubli
+cmake -S . -B build-engine -DCMAKE_BUILD_TYPE=Release -DDUBLI_BUILD_PLUGIN=OFF
+cmake --build build-engine -j
+ctest --test-dir build-engine --output-on-failure
+~~~
+
+For the plugin and standalone app, install the UI dependencies with Node.js and npm first. The full build fetches the pinned JUCE dependency and embeds the UI:
+
+~~~bash
+(cd ui && npm install)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+~~~
+
+See the [repository README](https://github.com/Livvux/dubli#building) for current requirements and [GitHub Releases](https://github.com/Livvux/dubli/releases) for future binaries. The commands are based on the documented build procedure; this article does not certify a successful build on every computer.
+
+## What's next?
+
+The core pieces exist. The next step is to make them work reliably in a musician's actual setup.
+
+- Collect real vocal recordings and tune pitch and onset detection.
+- Validate the plugin inside FL Studio and other DAWs.
+- Build and run the Windows version, establish CI and package installers.
+- Document setup, routing and known compatibility issues.
+- Explore personalised local pitch models and beatbox recognition separately from v1.
+
+There are no release dates or promised feature-completion dates yet.
+
+## Frequently asked questions
+
+### Is Dubli a free alternative to Dubler 2?
+
+Dubli's source code is freely accessible under AGPL-3.0. There are no cloud inference fees in the current engine, but there is not yet a finished free binary download.
+
+### Does Dubli need an internet connection to detect notes?
+
+The detection engine runs locally and does not send audio to a cloud transcription service. Building from source may require internet access to obtain dependencies.
+
+### Can Dubli turn beatboxing into drum MIDI?
+
+Not in v1. Trainable percussive recognition is a planned research direction, not an implemented feature.
+
+### Does Dubli support VST3, AU and FL Studio?
+
+The project has VST3 and AU targets on macOS. Both validators have passed locally. Windows VST3 is planned but untested, and FL Studio routing has not yet been verified in a real session.
+
+## Keep the music yours
+
+I don't want a tool that writes the melody for me. I want a tool that gets the melody I've already imagined into my DAW with as little friction as possible.
+
+That's what I want Dubli to become. Open source gives us a way to build it together, inspect the difficult parts and improve the engine without hiding its limitations.
+
+**[Star Dubli on GitHub](https://github.com/Livvux/dubli) · [Report an issue or contribute](https://github.com/Livvux/dubli/issues)**
+
+Dubli is an independent project. It is not affiliated with or endorsed by Vochlea Music. Project status and comparison sources checked December 6, 2026.
