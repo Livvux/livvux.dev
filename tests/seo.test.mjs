@@ -59,7 +59,7 @@ function routeModules(documents) {
     "@/lib/pagination": {},
   });
   return {
-    archive: loadModule("src/app/blog/page.tsx", result.dependencies),
+    archive: loadModule("src/app/blog/page.tsx", { ...result.dependencies, "@/components/blog-archive": loadModule("src/components/blog-archive.tsx", result.dependencies) }),
     article: loadModule("src/app/blog/[...slug]/page.tsx", result.dependencies),
     ...result,
   };
@@ -80,6 +80,8 @@ test("archive pages use distinct self-canonicals, not page-one canonicals", () =
   const { seo } = modules();
   assert.equal(pagination.blogPageHref(1), "/blog");
   assert.equal(pagination.blogPageHref(2), "/blog?page=2");
+  assert.equal(pagination.blogPageHref(1, "de"), "/blog/de");
+  assert.equal(pagination.blogPageHref(2, "de"), "/blog/de?page=2");
   assert.equal(seo.pageMetadata({ title: "Page 2", description: "Archive", path: pagination.blogPageHref(2) }).alternates.canonical, `${origin}/blog?page=2`);
 });
 
