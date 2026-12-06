@@ -1,7 +1,10 @@
+import type { PostLang } from "@/lib/posts";
+
 export const BLOG_PAGE_SIZE = 5;
 
-export function blogPageHref(page: number): string {
-  return page === 1 ? "/blog" : `/blog?page=${page}`;
+export function blogPageHref(page: number, lang: PostLang = "en"): string {
+  const base = lang === "de" ? "/blog/de" : "/blog";
+  return page === 1 ? base : `${base}?page=${page}`;
 }
 
 /** Reject malformed/out-of-range pages instead of serving duplicate last pages. */
