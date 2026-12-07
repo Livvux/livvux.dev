@@ -48,6 +48,12 @@ export async function notifyPost(slug, commit, secret, endpoint, { fetcher = fet
       console.log(`${slug}: ${result.result}`);
       return;
     }
+    if (response.status === 503) {
+      const failure = await response.json().catch(() => null);
+      if (failure?.result === "outbox_unavailable") {
+        throw new Error(`${slug}: status outbox is not writable by the app user`);
+      }
+    }
     if ([404, 425, 503].includes(response.status) && attempt < attempts) {
       await sleep(30_000);
       continue;
