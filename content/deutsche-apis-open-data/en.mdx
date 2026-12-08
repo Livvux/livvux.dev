@@ -1,0 +1,33 @@
+---
+title: "23 Free APIs and Open Data Sources for Germany"
+publishedAt: "2026-12-08"
+author: "Livvux"
+summary: "A public GitHub directory for German weather, postcodes, traffic and statistics, with a working Bright Sky example and notes on API keys."
+---
+
+When a side project needs weather, postcodes and school holidays, I usually start with three separate searches. That's why I put together [deutsche-apis on GitHub](https://github.com/Livvux/deutsche-apis): 23 data sources for Germany, grouped by topic with notes on how to get access.
+
+Free doesn't always mean keyless. The directory distinguishes public APIs, sources that require signup and portals that offer downloads. Sometimes a CSV file is exactly what you need.
+
+## A first API call: weather in Karlsruhe
+
+[Bright Sky](https://brightsky.dev/docs/) serves weather data from Germany's national meteorological service, the DWD, as JSON. This request fetches historical data for coordinates in Karlsruhe. The date is fixed so you can reproduce the example later:
+
+```bash
+curl -fsS 'https://api.brightsky.dev/weather?lat=49.01&lon=8.40&date=2026-07-01' \
+  | jq '.weather[0] | {timestamp, temperature, precipitation}'
+```
+
+I verified that the response included a UTC timestamp, temperature and precipitation. It's a weather reading, not a warning or a measurement taken at the exact coordinates.
+
+## Three small projects to try
+
+- **A map for your area.** Look up streets and municipalities with [OpenPLZ](https://openplzapi.org/), then use [Photon](https://photon.komoot.io/) to turn addresses into coordinates. Don't assume the public Photon demo can handle production traffic.
+- **A school holiday and public holiday calendar.** Combine [Mehr Schulferien](https://www.mehr-schulferien.de/) with the [Feiertage API](https://feiertage-api.de/). Show the federal state so a regional holiday isn't mistaken for a nationwide one.
+- **A water-level dashboard for your river.** Pick a station on [Pegelonline](https://www.pegelonline.wsv.de/) and put the measurement time beside the water level. An old reading doesn't tell you what the river is doing now.
+
+## What does “free access” mean in practice?
+
+A documentation link and one sample request are enough for a weekend prototype. Before a public launch, ask: How many calls am I allowed to make? How should I credit the source and licence? What should my app show if the feed goes down? [Tankerkönig](https://creativecommons.tankerkoenig.de/), for example, requires an API key even when access doesn't cost you anything.
+
+The collection started with two posts by @Rachiiiid ([part one](https://x.com/Rachiiiid/status/2129940433941725525), [part two](https://x.com/Rachiiiid/status/2130258190839247309)). If you know a reliable source that's missing, [open an issue or a pull request](https://github.com/Livvux/deutsche-apis). A link to the docs, one use case and a note on whether it needs a key are especially useful.

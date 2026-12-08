@@ -1,0 +1,33 @@
+---
+title: "23 kostenlose APIs und Open-Data-Quellen für Deutschland"
+publishedAt: "2026-12-08"
+author: "Livvux"
+summary: "Eine offene GitHub-Sammlung für Wetter, Postleitzahlen, Verkehr und Statistik. Mit einem Bright-Sky-Beispiel und Hinweisen zu API-Keys."
+---
+
+Wenn ich für ein Nebenprojekt Wetter, Postleitzahlen und Ferien brauche, fängt die Arbeit oft mit drei getrennten Suchen an. Deswegen gibt es jetzt [deutsche-apis auf GitHub](https://github.com/Livvux/deutsche-apis): 23 Datenquellen für Deutschland, nach Themen sortiert und mit Hinweisen zum Zugang.
+
+„Kostenlos“ heißt hier nicht, dass alles ohne Schlüssel funktioniert. Die Liste unterscheidet zwischen öffentlichen APIs, Quellen mit Anmeldung und Portalen mit Datenexport. Manchmal ist eine CSV-Datei übrigens genau das, was man braucht.
+
+## Ein erster API-Aufruf: Wetter in Karlsruhe
+
+[Bright Sky](https://brightsky.dev/docs/) stellt Wetterdaten des Deutschen Wetterdienstes als JSON bereit. Dieser Abruf lädt historische Wetterdaten für Koordinaten in Karlsruhe. Das Datum ist absichtlich fest, damit man das Beispiel später nachvollziehen kann:
+
+```bash
+curl -fsS 'https://api.brightsky.dev/weather?lat=49.01&lon=8.40&date=2026-07-01' \
+  | jq '.weather[0] | {timestamp, temperature, precipitation}'
+```
+
+Der geprüfte Abruf lieferte einen Zeitstempel in UTC sowie Temperatur und Niederschlag. Das ist ein Datenpunkt, keine Wetterwarnung und keine Messung an der exakten Koordinate.
+
+## Drei Ideen fürs nächste Nebenprojekt
+
+- **Eine Karte für die eigene Region.** Mit [OpenPLZ](https://openplzapi.org/) nach Straßen und Gemeinden suchen, mit [Photon](https://photon.komoot.io/) Adressen in Koordinaten umwandeln. Für viele Anfragen nicht einfach die öffentliche Photon-Demo als Produktionsdienst einplanen.
+- **Ein Ferien- und Feiertagskalender.** [Mehr Schulferien](https://www.mehr-schulferien.de/) und die [Feiertage-API](https://feiertage-api.de/) kombinieren. Das Bundesland sichtbar machen, statt einen Termin als deutschlandweit gültig anzuzeigen.
+- **Ein Pegel-Dashboard am eigenen Fluss.** Über [Pegelonline](https://www.pegelonline.wsv.de/) eine Messstation auswählen und den letzten Messzeitpunkt neben den Wasserstand schreiben. Ein alter Messwert ist nicht dasselbe wie ein aktueller Normalstand.
+
+## Was bedeutet „frei zugänglich“?
+
+Wer nur ein Wochenende bastelt, kann mit einem Dokumentationslink und einer Beispielabfrage anfangen. Vor einer öffentlichen App lohnt sich ein Blick auf drei Dinge: Wie viele Anfragen sind erlaubt? Wie werden Quelle und Lizenz angegeben? Was zeige ich, wenn die Daten nicht erreichbar sind? [Tankerkönig](https://creativecommons.tankerkoenig.de/) etwa verlangt einen API-Schlüssel, auch wenn man für den Zugriff nicht automatisch zahlen muss.
+
+Die Idee zur Liste kam aus zwei Posts von @Rachiiiid ([Teil 1](https://x.com/Rachiiiid/status/2129940433941725525), [Teil 2](https://x.com/Rachiiiid/status/2130258190839247309)). Wenn du eine verlässliche Quelle kennst, die fehlt: [Issue oder Pull Request auf GitHub öffnen](https://github.com/Livvux/deutsche-apis). Am hilfreichsten sind ein Doku-Link, ein Beispiel und der Hinweis, ob man einen Schlüssel braucht.
