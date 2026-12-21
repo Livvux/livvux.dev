@@ -13,7 +13,7 @@ function fixture() {
   const sdk = readFileSync(fixturePath, "utf8"), scripts = [], requests = [];
   function script(id = "") {
     return { dataset: { websiteId: id, autoTrack: "false", domains: "livvux.dev" },
-      src: "https://rpcrate.com/_sr/s.js", events: {},
+      src: "https://rpscripts.net/_sr/s.js", events: {},
       addEventListener(name, fn) { this.events[name] = fn; },
       getAttribute(name) { return this.dataset[name.replace(/^data-/, "").replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())] ?? null; },
     };
@@ -69,7 +69,7 @@ test("real SDK: one owned loader keeps headers, cached closure and payload bound
   f.api.startUmamiPage(ownId, "/blog", "Blog", "blog:2"); await new Promise(setImmediate);
   assert.equal(f.scripts.length, 1); assert.equal(f.requests.length, 2);
   for (const request of f.requests) {
-    assert.equal(request.url, "https://rpcrate.com/_sr/api/send");
+    assert.equal(request.url, "https://rpscripts.net/_sr/api/send");
     assert.equal(request.headers["x-umami-website-id"], ownId);
     assert.equal(request.body.payload.website, ownId);
     assert.equal(request.body.payload.referrer, "");

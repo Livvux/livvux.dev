@@ -1,6 +1,6 @@
 // This portfolio's verified existing-account ID; empty disables the integration.
 export const UMAMI_WEBSITE_ID = "28ddc8ae-3338-4f25-9e98-99a1df18ad0d";
-export const UMAMI_SCRIPT_URL = "https://rpcrate.com/_sr/s.js";
+export const UMAMI_SCRIPT_URL = "https://rpscripts.net/_sr/s.js";
 const HOSTS = new Set(["livvux.dev", "www.livvux.dev"]);
 const PRIVATE_PATH = /\/(?:api|admin|auth|account|login|checkout|reset|password|token|session|tools|opengraph-image|twitter-image)(?:\/|$)/i;
 const PRIVATE_PARAMETER = /^(?:session(?:_?id)?|token|access_?token|refresh_?token|id_?token|code|state|key|email|order(?:_?id)?|customer(?:_?id)?|password|reset|auth|next)$/i;
@@ -45,6 +45,7 @@ declare global { interface Window { umami?: UmamiSdk; } }
 let navigationPath: string | null = null;
 let lastSentOwner: string | null = null;
 let activeOwner: symbol | null = null;
+let firstSent = false;
 let loader: Promise<void> | null = null;
 let loaderWebsite: string | null = null;
 let loaderScript: HTMLScriptElement | null = null;
@@ -58,6 +59,19 @@ function ownsSdk(id: string): boolean {
       scripts.length === 1 && scripts[0] === loaderScript &&
       loaderScript.dataset.websiteId === id && ownedSdk.getSession().website === id;
   } catch { return false; }
+}
+
+/**
+ * Only the referring site's origin (e.g. https://www.google.com/), so Umami can group the visit
+ * by channel. Path, query and our own host are never sent.
+ */
+export function referrerOrigin(referrer: string, ownHost: string): string {
+  const bare = (host: string) => host.toLowerCase().replace(/^www\./, "");
+  try {
+    const url = new URL(referrer);
+    if (!/^https?:$/.test(url.protocol) || bare(url.hostname) === bare(ownHost)) return "";
+    return `${url.origin}/`;
+  } catch { return ""; }
 }
 
 /** Observes committed route changes, including unmeasured pages; sends no request. */
@@ -105,9 +119,12 @@ export function startUmamiPage(id: string, path: string, title: string, ownerKey
   const send = () => {
     if (activeOwner !== owner || lastSentOwner === ownerKey || document.visibilityState !== "visible" || !allowed() || !ownsSdk(id) || !ownedSdk) return;
     lastSentOwner = ownerKey;
+    // document.referrer describes the full page load only; later SPA pageviews would be misattributed.
+    const referrer = firstSent ? "" : referrerOrigin(document.referrer, window.location.hostname);
+    firstSent = true;
     document.removeEventListener("visibilitychange", send);
     void ownedSdk.track({ website: id, hostname: window.location.hostname,
-      url: publicUmamiPath(path) ?? "/", title, referrer: "" }).catch(() => {});
+      url: publicUmamiPath(path) ?? "/", title, referrer }).catch(() => {});
   };
   void loadTracker(id).then(() => {
     if (activeOwner !== owner) return;

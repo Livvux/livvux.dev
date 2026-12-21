@@ -99,7 +99,7 @@ test("manual pageview omits query, fragment and referrer, with no automatic dupl
   const f = fixture("https://livvux.dev/blog?page=2&q=PRIVATE_FIXTURE#PRIVATE_FRAGMENT");
   f.api.startUmamiPage(id, "/blog", "Blog", "blog:2");
   assert.equal(f.scripts.length, 1);
-  assert.equal(f.scripts[0].src, "https://rpcrate.com/_sr/s.js");
+  assert.equal(f.scripts[0].src, "https://rpscripts.net/_sr/s.js");
   assert.equal(f.scripts[0].referrerPolicy, "no-referrer");
   assert.equal(f.scripts[0].dataset.autoTrack, "false");
   assert.equal(f.scripts[0].dataset.fetchCredentials, "omit");
@@ -108,6 +108,25 @@ test("manual pageview omits query, fragment and referrer, with no automatic dupl
   assert.deepEqual(f.calls, [{ website: id, hostname: "livvux.dev", url: "/blog", title: "Blog", referrer: "" }]);
   f.visible();
   assert.equal(f.calls.length, 1);
+});
+
+test("first pageview sends only the referrer origin; later SPA pageviews send none", async () => {
+  const f = fixture();
+  f.document.referrer = "https://www.google.com/search?q=PRIVATE";
+  let cleanup = f.api.startUmamiPage(id, "/", "Portfolio");
+  await f.loaded(); cleanup();
+  f.window.location = new URL("https://livvux.dev/blog");
+  f.api.startUmamiPage(id, "/blog", "Blog");
+  await Promise.resolve();
+  assert.deepEqual(f.calls.map((call) => call.referrer), ["https://www.google.com/", ""]);
+});
+
+test("referrerOrigin strips path and query and ignores own host and invalid input", () => {
+  const { referrerOrigin } = fixture().api;
+  assert.equal(referrerOrigin("https://example.org/a/b?c=d#e", "livvux.dev"), "https://example.org/");
+  for (const own of ["https://livvux.dev/blog", "https://www.livvux.dev/", "", "not a url", "android-app://com.google.android.gm/"]) {
+    assert.equal(referrerOrigin(own, "livvux.dev"), "");
+  }
 });
 
 test("React Strict Mode cleanup and remount produce one initial pageview", async () => {

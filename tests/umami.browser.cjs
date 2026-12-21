@@ -6,8 +6,8 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const local = new URL(process.env.TEST_BASE_URL || 'http://127.0.0.1:3137');
 assert.ok(['127.0.0.1', 'localhost'].includes(local.hostname), 'Local server only');
-const scriptUrl = 'https://rpcrate.com/_sr/s.js';
-const collectUrl = 'https://rpcrate.com/_sr/api/send';
+const scriptUrl = 'https://rpscripts.net/_sr/s.js';
+const collectUrl = 'https://rpscripts.net/_sr/api/send';
 const id = process.env.UMAMI_TEST_WEBSITE_ID || 'a1111111-1111-4111-8111-111111111111';
 assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
 const sdkSha256 = '654f12c7548be726eba5b71d5ef8bffc2a41a39a0053e2a49a847869ccd7ac3f';
@@ -69,7 +69,7 @@ async function run() {
     assert.equal(f.loads(), 1); assert.equal(f.scriptReferrer(), undefined);
     assert.deepEqual(f.posts[0], { type: 'event', payload: {
       website: id, hostname: 'livvux.dev', url: '/',
-      title: 'Lucas Kleipoedszus | Freelance Software Developer', referrer: '',
+      title: 'Lucas Kleipoedszus | Freelance Software Developer', referrer: 'https://source.example/',
     } });
     const flags = await f.page.locator('#livvux-dev-umami-script').evaluate((script) => ({
       auto: script.dataset.autoTrack, search: script.dataset.excludeSearch,
@@ -90,7 +90,8 @@ async function run() {
     assert.equal(f.posts[3].payload.url, new URL(f.page.url()).pathname);
     assert.ok(f.posts.every((entry) => entry.type === 'event' && Object.keys(entry.payload).sort().join(',') === 'hostname,referrer,title,url,website'));
     assert.ok(!JSON.stringify(f.posts).includes('PRIVATE'));
-    assert.ok(f.posts.every((entry) => entry.payload.referrer === '' && !entry.payload.url.includes('?') && !entry.payload.url.includes('#')));
+    assert.ok(f.posts.slice(1).every((entry) => entry.payload.referrer === ''), 'only the first pageview carries the referrer');
+    assert.ok(f.posts.every((entry) => !entry.payload.url.includes('?') && !entry.payload.url.includes('#')));
     assert.ok(f.postHeaders.every((headers) => headers['x-umami-website-id'] === id && headers['x-umami-hostname'] === 'livvux.dev'));
     assert.ok(f.postHeaders.every((headers) => headers.referer === undefined || headers.referer === 'https://livvux.dev/'), 'Collect HTTP Referer must contain at most the origin');
     assert.equal(await f.page.evaluate(() => window.umami.getSession().website), id);
