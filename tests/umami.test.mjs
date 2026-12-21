@@ -129,6 +129,21 @@ test("referrerOrigin strips path and query and ignores own host and invalid inpu
   }
 });
 
+test("contact_click is sent once per click with a fixed label, only after the owned tracker loaded", async () => {
+  const f = fixture();
+  const id = f.api.UMAMI_WEBSITE_ID;
+  f.document.title = "Portfolio";
+  f.api.trackUmamiEvent("contact_click", { target: "email" });
+  f.api.startUmamiPage(id, "/", "Portfolio");
+  await f.loaded();
+  f.calls.length = 0;
+  f.api.trackUmamiEvent("contact_click", { target: "email" });
+  assert.deepEqual(f.calls, [{ website: id, hostname: "livvux.dev", url: "/", title: "Portfolio", referrer: "", name: "contact_click", data: { target: "email" } }]);
+  f.window.umami = { track: async () => { throw new Error("boom"); }, getSession: () => ({ website: id }) };
+  assert.doesNotThrow(() => f.api.trackUmamiEvent("contact_click", { target: "x" }));
+  assert.equal(f.calls.length, 1);
+});
+
 test("React Strict Mode cleanup and remount produce one initial pageview", async () => {
   const f = fixture();
   f.api.startUmamiPage(id, "/", "Portfolio")();

@@ -36,7 +36,7 @@ export function umamiPageAllowed(id: string, expectedPath: string, url: URL, pri
     privacy.globalPrivacyControl !== true;
 }
 
-interface Payload { website: string; hostname: string; url: string; title: string; referrer: string; }
+interface Payload { website: string; hostname: string; url: string; title: string; referrer: string; name?: string; data?: Record<string, string>; }
 interface UmamiSdk {
   track: (payload: Payload) => Promise<unknown>;
   getSession: () => { website: string };
@@ -135,4 +135,15 @@ export function startUmamiPage(id: string, path: string, title: string, ownerKey
     if (activeOwner === owner) activeOwner = null;
     document.removeEventListener("visibilitychange", send);
   };
+}
+
+/** Fire-and-forget outcome event; gated like pageviews and never blocks the action. `data` is one short fixed label. */
+export function trackUmamiEvent(name: "contact_click", data: Record<string, string>): void {
+  try {
+    const path = publicUmamiPath(window.location.pathname);
+    if (!path || !ownedSdk || !ownsSdk(UMAMI_WEBSITE_ID) || !umamiPageAllowed(UMAMI_WEBSITE_ID, path, new URL(window.location.href),
+      navigator as Navigator & PrivacySignals, (window as Window & { doNotTrack?: string | number }).doNotTrack)) return;
+    void ownedSdk.track({ website: UMAMI_WEBSITE_ID, hostname: window.location.hostname, url: path, title: document.title,
+      referrer: "", name, data }).catch(() => {});
+  } catch { /* analytics failure must never affect the action */ }
 }
