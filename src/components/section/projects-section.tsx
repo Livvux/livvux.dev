@@ -1,4 +1,5 @@
 import { ProjectCard } from "@/components/project-card";
+import { ProjectCarousel } from "./project-carousel";
 import { DATA } from "@/data/resume";
 
 
@@ -29,7 +30,7 @@ export default function ProjectsSection() {
                         </p>
                     </div>
                 </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-[800px] mx-auto auto-rows-fr">
+                <ProjectCarousel>
                     {DATA.projects.map((project) => (
                         <ProjectCard
                             href={project.href}
@@ -43,7 +44,7 @@ export default function ProjectsSection() {
                             links={project.links}
                         />
                     ))}
-                </div>
+                </ProjectCarousel>
             </div>
         </section>
     );
