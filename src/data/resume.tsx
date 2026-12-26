@@ -74,6 +74,24 @@ export const DATA = {
   education: [],
   projects: [
     {
+      title: "RoleCAD",
+      href: "https://rolecad.app/",
+      dates: "2026 - Present",
+      active: true,
+      description:
+        "A free, hosted dispatch system for FiveM roleplay servers. Dispatchers can assign a /911 call from a live map. Responders get the route and a prefilled report on their in-game tablet.",
+      technologies: ["Next.js", "PostgreSQL", "Lua", "FiveM"],
+      links: [
+        {
+          type: "Website",
+          href: "https://rolecad.app/",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "/images/projects/rolecad.webp",
+      video: "",
+    },
+    {
       title: "openDiscord",
       href: "https://opendiscord.app/",
       dates: "2026 - Present",
