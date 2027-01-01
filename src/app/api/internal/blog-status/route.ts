@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { mkdir, open, readFile, rename, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, mkdir, open, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { allPosts } from "content-collections";
 import { z } from "zod";
@@ -139,7 +140,12 @@ export async function POST(request: Request) {
     return reply(503, "waha_session_unavailable");
   }
 
-  await mkdir(stateDir, { recursive: true });
+  try {
+    await mkdir(stateDir, { recursive: true });
+    await access(stateDir, constants.W_OK | constants.X_OK);
+  } catch {
+    return reply(503, "outbox_unavailable");
+  }
   const markerPath = join(stateDir, input.slug + ".json");
   const existing = await readMarker(markerPath);
   if (existing?.state === "sent") return reply(200, "already_sent");

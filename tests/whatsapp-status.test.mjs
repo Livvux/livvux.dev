@@ -48,3 +48,12 @@ test("ambiguous delivery stops retries", async () => {
   }), /HTTP 409/);
   assert.equal(requests, 1);
 });
+
+test("unwritable outbox fails immediately with a clear diagnosis", async () => {
+  let calls = 0;
+  await assert.rejects(() => notifyPost("some-post", "a".repeat(40), "mock-secret", "https://example.test/status", {
+    fetcher: async () => { calls++; return Response.json({ result: "outbox_unavailable" }, { status: 503 }); },
+    sleep: async () => assert.fail("outbox permission errors must not be retried"),
+  }), /outbox is not writable/);
+  assert.equal(calls, 1);
+});

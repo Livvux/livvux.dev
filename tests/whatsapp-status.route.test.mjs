@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { spawn } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createServer as createTcpServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -89,6 +89,14 @@ test("blog bridge sends the German URL as a preview-enabled text status once", {
     const marker = JSON.parse(await readFile(join(stateDir, "macos-finder-webp-converter-2026.json"), "utf8"));
     assert.equal(marker.state, "sent");
     assert.equal(marker.messageId, "mock-status");
+
+    // Simulate an unusable mounted outbox without relying on process UID/modes.
+    await rename(stateDir, stateDir + ".saved");
+    await writeFile(stateDir, "not a directory");
+    const unavailable = await send();
+    assert.equal(unavailable.status, 503);
+    assert.equal((await unavailable.json()).result, "outbox_unavailable");
+    assert.equal(calls.length, 1, "no additional WAHA status on storage failure");
   } finally {
     if (app.exitCode === null) {
       app.kill("SIGTERM");
@@ -96,5 +104,6 @@ test("blog bridge sends the German URL as a preview-enabled text status once", {
     }
     await new Promise((resolve) => mock.close(resolve));
     await rm(stateDir, { recursive: true, force: true });
+    await rm(stateDir + ".saved", { recursive: true, force: true });
   }
 });

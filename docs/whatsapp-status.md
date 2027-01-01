@@ -14,7 +14,10 @@ secret). The same value must be set in the Dokploy app, alongside
 `WAHA_API_KEY` and `BLOG_STATUS_STATE_DIR=/app/.status-outbox`. The app must share
 `dokploy-network` with WAHA. Mount a persistent Docker volume at
 `/app/.status-outbox` before enabling the workflow. Neither WAHA's API nor its
-dashboard needs a public port.
+dashboard needs a public port. The volume root must be owned by the
+running app UID (currently 1001). The image prepares the mount point for fresh
+volumes; existing volumes preserve their ownership and must be fixed separately.
+Check it with the app UID, never recreate the volume or remove existing markers.
 
 The marker volume prevents duplicate statuses across workflow reruns and app
 deployments. When WAHA accepts the status, the marker becomes `sent`. Markers
@@ -26,3 +29,8 @@ or editing a marker without checking the account can post a duplicate.
 The bridge returns `401` for unsigned requests. Workflow retries `404`, `425`
 (post not deployed yet), and `503` (temporary configuration/session issue) for
 up to 20 minutes. It does not retry a failed/ambiguous WAHA send.
+
+If the runner reports an unwritable outbox, correct the mounted volume ownership
+and verify create, sync, rename and removal with a temporary non-marker file.
+Do not rerun past publishing jobs as a health check. An unsigned request should
+return 401, and the next explicitly published new post is the delivery check.
